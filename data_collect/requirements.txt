@@ -1,0 +1,24 @@
+# Core pipeline dependencies
+yt-dlp>=2025.1.0
+pyyaml>=6.0
+numpy>=1.24.0
+soundfile>=0.12.1
+
+# PyTorch + Audio (cài bản CUDA nếu có GPU NVIDIA, xem README.md)
+torch>=2.1.0
+torchaudio>=2.1.0
+
+# Vocal separation (BGM / SFX removal)
+demucs>=4.0.1
+
+# Speech boundary detection
+silero-vad>=5.1.2
+
+# Cross-verification ASR (mặc định: sherpa-onnx Zipformer-30M-RNNT siêu nhẹ & nhanh trên CPU)
+sherpa-onnx>=1.10.0
+
+# Tùy chọn: nếu muốn dùng faster-whisper (large-v3-turbo / medium / small)
+faster-whisper>=1.1.0
+
+# Lhotse CutSet export (Zipformer / Icefall)
+lhotse>=1.27.0

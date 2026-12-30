@@ -1,0 +1,4 @@
+# Mỗi dòng một URL YouTube (video, playlist hoặc channel)
+# Các dòng bắt đầu bằng dấu # sẽ được bỏ qua.
+# https://www.youtube.com/watch?v=VIDEO_ID_1
+# https://www.youtube.com/playlist?list=PLAYLIST_ID

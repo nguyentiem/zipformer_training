@@ -1,0 +1,79 @@
+# Cấu hình pipeline thu thập & tiền xử lý dữ liệu ASR tiếng Việt từ YouTube
+
+download:
+  # Chỉ chấp nhận video có ngôn ngữ gốc là tiếng Việt
+  language: "vi"
+  # Ưu tiên phụ đề thủ công (human); cho phép fallback sang auto-caption cùng ngôn ngữ gốc hay không
+  allow_auto_captions: false
+  # Nếu video không có phụ đề, tự động cắt bằng Silero VAD (<20s) và dùng model ASR tạo transcript
+  fallback_asr_if_no_sub: true
+  # Từ chối video nếu metadata không khai báo ngôn ngữ gốc khớp (chỉ áp dụng khi lọc sub)
+  strict_original_language: true
+  # Giới hạn tốc độ tải hoặc cookies (tùy chọn)
+  cookies_from_browser: null # ví dụ: "chrome", "edge", "firefox"
+  cookies_file: null
+  max_retries: 3
+
+demucs:
+  enabled: true
+  model: "htdemucs"
+  two_stems: "vocals"
+  # "auto" sẽ chọn "cuda" nếu có GPU, ngược lại "cpu"
+  device: "auto"
+  segment: null
+  jobs: 2
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  subtype: "PCM_16"
+
+vad_split:
+  threshold: 0.5
+  min_speech_duration_ms: 250
+  min_silence_duration_ms: 250
+  speech_pad_sec: 0.12
+  min_clip_duration: 1.0
+  soft_max_clip_duration: 18.0
+  hard_max_clip_duration: 19.9
+  max_alignment_shift_sec: 1.5
+  merge_gap_sec: 0.4
+
+verifier:
+  enabled: true
+  # Backend đối chiếu chéo: "sherpa_onnx" (Zipformer-30M-RNNT, siêu nhẹ/nhanh trên CPU)
+  # hoặc "faster_whisper" (large-v3-turbo / medium / small)
+  backend: "sherpa_onnx"
+
+  # --- Cấu hình sherpa-onnx (Zipformer-30M-RNNT) ---
+  sherpa_model_dir: "models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
+  # Tự động tải model sherpa-onnx-zipformer-vi-30M-int8 nếu thư mục chưa tồn tại
+  sherpa_auto_download: true
+  sherpa_download_url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2"
+  sherpa_prefer_int8: true
+  sherpa_num_threads: 4
+  sherpa_decoding_method: "greedy_search" # hoặc "modified_beam_search"
+  sherpa_batch_size: 16
+
+  # --- Cấu hình faster-whisper (khi backend: "faster_whisper") ---
+  model_size: "large-v3-turbo"
+  language: "vi"
+  device: "auto"
+  compute_type: "auto"
+  beam_size: 5
+
+  # --- Ngưỡng lọc chung ---
+  # Ngưỡng CER tối đa để giữ lại clip (0.15 = 15%)
+  max_cer: 0.15
+  min_text_chars: 3
+  min_chars_per_sec: 2.0
+  max_chars_per_sec: 30.0
+  # Văn bản đầu ra cuối cùng: "subtitle" (phụ đề đã đối chiếu CER thấp) hoặc "asr"
+  preferred_transcript: "subtitle"
+
+split:
+  train_ratio: 0.90
+  dev_ratio: 0.05
+  test_ratio: 0.05
+  seed: 42
+  speaker_disjoint: true
